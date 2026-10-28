@@ -5,7 +5,39 @@ import prisma from '../lib/prisma';
 export async function listarSolicitudes(_req: Request, res: Response): Promise<void> {
     try {
         const solicitudes = await prisma.solicitud.findMany({
-            include: { mantenimiento: true, mecanico: { select: { id: true, nombres: true, apellidos: true } } },
+            select: {
+                id: true,
+                nombreCliente: true,
+                telefono: true,
+                correoCliente: true,
+                marca: true,
+                modelo: true,
+                anio: true,
+                placa: true,
+                kilometraje: true,
+                tipoServicio: true,
+                otroServicio: true,
+                descripcionProblema: true,
+                fechaCita: true,
+                horaCita: true,
+                provincia: true,
+                ubicacionMecanicaId: true,
+                ubicacionMecanicaNombre: true,
+                ubicacionMecanicaDireccion: true,
+                estado: true,
+                mecanicoId: true,
+                createdAt: true,
+                updatedAt: true,
+                mantenimiento: true,
+                mecanico: {
+                    select: {
+                        id: true,
+                        nombres: true,
+                        apellidos: true,
+                        correoEmpresarial: true,
+                    },
+                },
+            },
             orderBy: { createdAt: 'desc' },
         });
 
@@ -85,6 +117,7 @@ export async function actualizarSolicitud(req: Request, res: Response): Promise<
             marca, modelo, anio, placa, kilometraje,
             tipoServicio, otroServicio, descripcionProblema,
             fechaCita, horaCita, estado, mecanicoId,
+            provincia, ubicacionMecanicaId, ubicacionMecanicaNombre, ubicacionMecanicaDireccion,
         } = req.body;
 
         // Solo incluye mecanicoId en el update si fue enviado explícitamente
@@ -93,6 +126,10 @@ export async function actualizarSolicitud(req: Request, res: Response): Promise<
             marca, modelo, anio, placa, kilometraje,
             tipoServicio, otroServicio, descripcionProblema,
             fechaCita, horaCita,
+            provincia: provincia ?? '',
+            ubicacionMecanicaId: ubicacionMecanicaId ?? '',
+            ubicacionMecanicaNombre: ubicacionMecanicaNombre ?? '',
+            ubicacionMecanicaDireccion: ubicacionMecanicaDireccion ?? '',
         };
         if (estado !== undefined) data.estado = estado;
         if (mecanicoId !== undefined) data.mecanicoId = mecanicoId || null;
@@ -100,7 +137,39 @@ export async function actualizarSolicitud(req: Request, res: Response): Promise<
         const solicitud = await prisma.solicitud.update({
             where: { id },
             data,
-            include: { mantenimiento: true },
+            select: {
+                id: true,
+                nombreCliente: true,
+                telefono: true,
+                correoCliente: true,
+                marca: true,
+                modelo: true,
+                anio: true,
+                placa: true,
+                kilometraje: true,
+                tipoServicio: true,
+                otroServicio: true,
+                descripcionProblema: true,
+                fechaCita: true,
+                horaCita: true,
+                provincia: true,
+                ubicacionMecanicaId: true,
+                ubicacionMecanicaNombre: true,
+                ubicacionMecanicaDireccion: true,
+                estado: true,
+                mecanicoId: true,
+                createdAt: true,
+                updatedAt: true,
+                mantenimiento: true,
+                mecanico: {
+                    select: {
+                        id: true,
+                        nombres: true,
+                        apellidos: true,
+                        correoEmpresarial: true,
+                    },
+                },
+            },
         });
 
         res.json(solicitud);

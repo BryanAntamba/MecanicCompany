@@ -278,9 +278,9 @@ export default function EditarCliente({
         payload.contrasena = form.contraseña.trim();
       }
 
-      console.log(`[EDITAR] Cliente - Enviando a /clientes/${cliente.id}`, payload);
+      console.log(`[EDITAR] Cliente - Enviando a /auth/clientes/${cliente.id}`, payload);
 
-      const resp = await fetch(`${BASE_URL}/clientes/${cliente.id}`, {
+      const resp = await fetch(`${BASE_URL}/auth/clientes/${cliente.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

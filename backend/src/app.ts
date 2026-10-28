@@ -70,7 +70,7 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // ─── Rutas ───────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
-app.use('/api/auth', clientesRoutes);  // Las rutas de auth de cliente van aquí
+app.use('/api/auth', clientesRoutes);  // Rutas POST de auth de clientes
 app.use('/api/admin', adminRoutes);
 app.use('/api/mecanicos', mecanicosRoutes);
 app.use('/api/personal-financiero', personalFinancieroRoutes);

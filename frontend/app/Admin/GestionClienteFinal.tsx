@@ -120,7 +120,7 @@ export default function GestionClienteFinalScreen() {
     
     setCargando(true);
     try {
-      const resp = await fetch(`${BASE_URL}/clientes`, {
+      const resp = await fetch(`${BASE_URL}/auth/clientes`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -296,9 +296,9 @@ export default function GestionClienteFinalScreen() {
     if (!clienteSeleccionado) return;
 
     try {
-      console.log(`[ELIMINAR] Cliente - Enviando a /clientes/${clienteSeleccionado.id}`);
+      console.log(`[ELIMINAR] Cliente - Enviando a /auth/clientes/${clienteSeleccionado.id}`);
 
-      const resp = await fetch(`${BASE_URL}/clientes/${clienteSeleccionado.id}`, {
+      const resp = await fetch(`${BASE_URL}/auth/clientes/${clienteSeleccionado.id}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -334,9 +334,9 @@ export default function GestionClienteFinalScreen() {
 
   const handleToggleCuenta = async (cliente: Cliente) => {
     try {
-      console.log(`[TOGGLE] Cliente - Enviando a /clientes/${cliente.id}/estado`);
+      console.log(`[TOGGLE] Cliente - Enviando a /auth/clientes/${cliente.id}/estado`);
 
-      const resp = await fetch(`${BASE_URL}/clientes/${cliente.id}/estado`, {
+      const resp = await fetch(`${BASE_URL}/auth/clientes/${cliente.id}/estado`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

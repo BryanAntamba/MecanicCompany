@@ -490,7 +490,7 @@ export async function recuperarContrasenaCliente(req: Request, res: Response): P
 
         if (!cliente) {
             console.error(`[RECUPERAR_CONTRASENA_CLIENTE] ❌ Cliente no encontrado: ${correoNorm}`);
-            res.status(404).json({ message: 'Cliente no encontrado' });
+            res.status(404).json({ message: 'El correo no está registrado en nuestro sistema' });
             return;
         }
 

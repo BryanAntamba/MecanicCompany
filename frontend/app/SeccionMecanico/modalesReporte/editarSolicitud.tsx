@@ -133,9 +133,20 @@ export default function EditarSolicitud({
       setDescripcionProblema(solicitud.descripcionProblema || '');
       
       // Convertir fechaCita string a Date
+      // El backend devuelve en formato ISO: "2026-10-28" o "2026-10-28T11:30:00Z"
       if (solicitud.fechaCita) {
-        const [dia, mes, anio] = solicitud.fechaCita.split('/').map(Number);
-        setFechaCita(new Date(anio, mes - 1, dia));
+        try {
+          // Extraer solo la parte de la fecha (YYYY-MM-DD)
+          const fechaStr = solicitud.fechaCita.split('T')[0]; // "2026-10-28"
+          const [anio, mes, dia] = fechaStr.split('-').map(Number);
+          if (anio && mes && dia) {
+            setFechaCita(new Date(anio, mes - 1, dia));
+          } else {
+            setFechaCita(null);
+          }
+        } catch {
+          setFechaCita(null);
+        }
       } else {
         setFechaCita(null);
       }
@@ -291,17 +302,14 @@ export default function EditarSolicitud({
       const mecanicasDisponibles = provincia ? obtenerMecanicasPorProvincia(provincia) : [];
       const mecanicaSeleccionada = mecanicasDisponibles.find(m => m.id === ubicacionMecanica);
 
-      // Formatear fecha a DD/MM/YYYY
+      // Formatear fecha a YYYY-MM-DD (formato ISO para el backend)
       const formatearFecha = (date: Date) => {
         const day = date.getDate().toString().padStart(2, '0');
         const month = (date.getMonth() + 1).toString().padStart(2, '0');
         const year = date.getFullYear();
-        return `${day}/${month}/${year}`;
+        return `${year}-${month}-${day}`;
       };
 
-      // Usar datosSimulados en lugar de API
-      const { actualizarSolicitud } = require('@/utils/datosSimulados');
-      
       const datosActualizados = {
         nombreCliente: nombreCompleto,
         correoCliente: correoElectronico.trim().toLowerCase(),
@@ -321,14 +329,28 @@ export default function EditarSolicitud({
         ubicacionMecanicaDireccion: mecanicaSeleccionada?.direccion || '',
       };
 
-      actualizarSolicitud(solicitud.id, datosActualizados);
-      
-      const solicitudActualizada = { ...solicitud, ...datosActualizados };
+      // Usar API real para actualizar en el backend
+      const response = await fetch(`http://192.168.1.12:3000/api/solicitudes/${solicitud.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(datosActualizados),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al actualizar la solicitud');
+      }
+
+      const solicitudActualizada = await response.json();
       onSuccess(solicitudActualizada);
       onClose();
     } catch (error: any) {
-      // Error silencioso, no mostrar alerta
       console.error('Error al actualizar:', error);
+      // Mostrar error al usuario
+      alert(`Error: ${error.message}`);
     }
   };
 

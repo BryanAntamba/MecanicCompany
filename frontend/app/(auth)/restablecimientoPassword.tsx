@@ -100,10 +100,10 @@ export default function RestablecimientoPasswordScreen() {
         // Intentar parsear como JSON
         try {
           const error = JSON.parse(responseText);
-          throw new Error(error.message || 'Error en servidor');
+          throw new Error(error.message || 'No se pudo procesar tu solicitud');
         } catch {
           // Si no es JSON, es probablemente HTML de error
-          throw new Error(`Error del servidor (${response.status}): ${responseText.substring(0, 100)}`);
+          throw new Error('No se pudo procesar tu solicitud. Intenta de nuevo.');
         }
       }
 

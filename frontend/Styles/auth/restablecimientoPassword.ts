@@ -106,18 +106,18 @@ export default StyleSheet.create({
     marginBottom: 14,            // Separación inferior respecto al botón
   },
 
-  // Texto de error debajo de un campo — rojo pequeño
+  // Texto de advertencia/error debajo de un campo — naranja (advertencia)
   errorText: {
-    color: '#EF4444',
+    color: '#FF9800',
     fontSize: 12,
     marginTop: -10,
     marginBottom: 8,
     marginLeft: 4,
   },
 
-  // Campo con error — borde rojo
+  // Campo con error — borde naranja (advertencia)
   inputError: {
-    borderColor: '#EF4444',
+    borderColor: '#FF9800',
   },
 
   // Botón "Restablecer contraseña" — blanco en reposo

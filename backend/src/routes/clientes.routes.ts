@@ -15,17 +15,17 @@ import { authMiddleware, soloAdmin } from '../middlewares/auth.middleware';
 
 const router = Router();
 
-// GET /api/clientes — Listar todos los clientes
-router.get('/', authMiddleware, listarClientes);
+// GET /api/auth/clientes — Listar todos los clientes
+router.get('/clientes', authMiddleware, listarClientes);
 
-// PUT /api/clientes/:id — Editar cliente (requiere admin)
-router.put('/:id', authMiddleware, soloAdmin, actualizarCliente);
+// PUT /api/auth/clientes/:id — Editar cliente (requiere admin)
+router.put('/clientes/:id', authMiddleware, soloAdmin, actualizarCliente);
 
-// DELETE /api/clientes/:id — Eliminar cliente (requiere admin)
-router.delete('/:id', authMiddleware, soloAdmin, eliminarCliente);
+// DELETE /api/auth/clientes/:id — Eliminar cliente (requiere admin)
+router.delete('/clientes/:id', authMiddleware, soloAdmin, eliminarCliente);
 
-// PATCH /api/clientes/:id/estado — Cambiar estado de la cuenta (requiere admin)
-router.patch('/:id/estado', authMiddleware, soloAdmin, cambiarEstadoCuentaCliente);
+// PATCH /api/auth/clientes/:id/estado — Cambiar estado de la cuenta (requiere admin)
+router.patch('/clientes/:id/estado', authMiddleware, soloAdmin, cambiarEstadoCuentaCliente);
 
 // POST /api/auth/cliente/registro — Registro de nuevo cliente
 router.post('/cliente/registro', registroCliente);

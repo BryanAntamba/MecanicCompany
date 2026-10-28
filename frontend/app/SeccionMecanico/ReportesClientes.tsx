@@ -150,6 +150,12 @@ export default function ReportesClientesScreen() {
             estado: (s.estado as 'Pendiente' | 'En_proceso' | 'Completado') || 'Pendiente',
             createdAt: s.createdAt,
             mecanicoAsignado: s.mecanico ? `${s.mecanico.nombres} ${s.mecanico.apellidos}` : undefined,
+            // Campos de ubicación y provincia
+            provincia: s.provincia || undefined,
+            ubicacionMecanicaId: s.ubicacionMecanicaId || undefined,
+            ubicacionMecanicaNombre: s.ubicacionMecanicaNombre || undefined,
+            ubicacionMecanicaDireccion: s.ubicacionMecanicaDireccion || undefined,
+            motivoEmergencia: s.motivoEmergencia || undefined,
             // Incluir objeto mantenimiento completo (CRÍTICO para obtener el ID)
             mantenimiento: s.mantenimiento || undefined,
           };
@@ -278,16 +284,30 @@ export default function ReportesClientesScreen() {
     setModalEliminarVisible(true);
   };
 
-  const handleConfirmarEliminacion = () => {
+  const handleConfirmarEliminacion = async () => {
     if (!solicitudSeleccionada) return;
 
     try {
-      eliminarSolicitud(solicitudSeleccionada.id);
+      // Usar API real para eliminar del backend
+      const response = await fetch(`http://192.168.1.12:3000/api/solicitudes/${solicitudSeleccionada.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al eliminar la solicitud');
+      }
+
+      // Eliminar localmente después de confirmar en el backend
       setSolicitudes((prev) => prev.filter((s) => s.id !== solicitudSeleccionada.id));
       setModalEliminarVisible(false);
       setModalEliminacionExitosaVisible(true);
-    } catch {
-      Alert.alert('Error', 'No se pudo eliminar la solicitud.');
+    } catch (error: any) {
+      console.error('Error al eliminar:', error);
+      Alert.alert('Error', error.message || 'No se pudo eliminar la solicitud.');
     }
   };
 
@@ -957,7 +977,7 @@ export default function ReportesClientesScreen() {
         solicitud={solicitudSeleccionada}
         onClose={() => setModalEditarVisible(false)}
         onSuccess={handleSuccessEditar}
-        token=""
+        token={token}
       />
 
       <RegistroMantenimiento

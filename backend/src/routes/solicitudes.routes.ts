@@ -17,8 +17,38 @@ router.get('/cliente/:correo', async (req, res) => {
     
     const solicitudes = await require('../lib/prisma').default.solicitud.findMany({
       where: { correoCliente: correoNorm },
-      include: { 
-        mecanico: { select: { id: true, nombres: true, apellidos: true } } 
+      select: {
+        id: true,
+        nombreCliente: true,
+        telefono: true,
+        correoCliente: true,
+        marca: true,
+        modelo: true,
+        anio: true,
+        placa: true,
+        kilometraje: true,
+        tipoServicio: true,
+        otroServicio: true,
+        descripcionProblema: true,
+        fechaCita: true,
+        horaCita: true,
+        provincia: true,
+        ubicacionMecanicaId: true,
+        ubicacionMecanicaNombre: true,
+        ubicacionMecanicaDireccion: true,
+        estado: true,
+        mecanicoId: true,
+        createdAt: true,
+        updatedAt: true,
+        mantenimiento: true,
+        mecanico: {
+          select: {
+            id: true,
+            nombres: true,
+            apellidos: true,
+            correoEmpresarial: true,
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });

@@ -181,7 +181,13 @@ export default function RegistroUsuarioScreen() {
           }
           
           if (edadExacta < 18) {
-            setErrFecha('Debes ser mayor de 18 años para registrarte.');
+            // Calcular la fecha máxima permitida (hace 18 años)
+            const fechaMaximaPermitida = new Date();
+            fechaMaximaPermitida.setFullYear(fechaMaximaPermitida.getFullYear() - 18);
+            const diaMax = fechaMaximaPermitida.getDate().toString().padStart(2, '0');
+            const mesMax = (fechaMaximaPermitida.getMonth() + 1).toString().padStart(2, '0');
+            const anioMax = fechaMaximaPermitida.getFullYear();
+            setErrFecha(`Usted no cumple con la edad mínima para realizar este registro. Debe haber nacido antes del ${diaMax}/${mesMax}/${anioMax}.`);
           } else if (edadExacta > 120) {
             setErrFecha('La fecha de nacimiento no es válida.');
           } else {
