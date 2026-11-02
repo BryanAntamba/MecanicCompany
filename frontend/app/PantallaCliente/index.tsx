@@ -1327,7 +1327,7 @@ export default function HomeScreen() {
               placeholder="Ej: 0987654321"
               placeholderTextColor="#94A3B8"
               editable={false}
-              value={form.phone}
+              value={telefonoCliente || ''}
               style={styles.input}
             />
 

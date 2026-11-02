@@ -20,6 +20,7 @@ import * as ScreenCapture from 'expo-screen-capture';
 import NavbarMecanico from '@/components/navbarMecanico/navbarMecanico';
 import stylesBase from '@/Styles/pantallaMecanico/ReportesClientes';
 import stylesWeb from '@/Styles/pantallaMecanico/ReportesClientes.web';
+import { API_URL } from '@/config';
 
 const styles = Platform.OS === 'web' ? stylesWeb : stylesBase;
 import { useAuth } from '@/context/AuthContext';
@@ -289,7 +290,7 @@ export default function ReportesClientesScreen() {
 
     try {
       // Usar API real para eliminar del backend
-      const response = await fetch(`http://192.168.1.12:3000/api/solicitudes/${solicitudSeleccionada.id}`, {
+      const response = await fetch(`${API_URL}/solicitudes/${solicitudSeleccionada.id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -416,14 +417,15 @@ export default function ReportesClientesScreen() {
       await reportesApi.enviar(solicitud.id, token);
       console.log('✅ Email enviado');
 
-      // Actualizar estado a Completado
+      // Actualizar estado a Completado (FLUJO 1 + FLUJO 2)
       const datosActualizar = {
         ...solicitud,
         estado: 'Completado',
+        estadoSeguimiento: 'Completado', // FLUJO 3: Cliente verá "COMPLETADO" en Seguimiento
       };
       
       await solicitudesApi.actualizar(solicitud.id, datosActualizar, token);
-      console.log('✅ Estado actualizado a Completado');
+      console.log('[handleEnviarReporte] ✅ FLUJO 3: Estado y estadoSeguimiento actualizados a Completado');
 
       // Actualizar en el estado local
       setSolicitudes((prev) =>

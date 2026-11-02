@@ -37,6 +37,7 @@ router.get('/cliente/:correo', async (req, res) => {
         ubicacionMecanicaNombre: true,
         ubicacionMecanicaDireccion: true,
         estado: true,
+        estadoSeguimiento: true,
         mecanicoId: true,
         createdAt: true,
         updatedAt: true,

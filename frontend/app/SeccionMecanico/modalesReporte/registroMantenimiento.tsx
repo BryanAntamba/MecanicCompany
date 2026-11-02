@@ -194,6 +194,41 @@ export default function RegistroMantenimiento({
     }
   }, [visible]);
 
+  // FLUJO 2: Cambiar estadoSeguimiento a "EN PROCESO" cuando se abre el modal (para cliente)
+  useEffect(() => {
+    if (visible && solicitud && solicitud.id && solicitud.estado === 'Pendiente' && token) {
+      const cambiarEstadoSeguimiento = async () => {
+        try {
+          console.log('[RegistroMantenimiento] 👀 [FLUJO 2] Cambiando estadoSeguimiento a EN PROCESO para solicitud:', solicitud.id);
+          
+          const response = await fetch(`${API_URL}/solicitudes/${solicitud.id}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              estadoSeguimiento: 'En_proceso',
+            }),
+          });
+
+          if (!response.ok) {
+            const error = await response.json();
+            console.error('[RegistroMantenimiento] ❌ Error al cambiar estadoSeguimiento:', error);
+            return;
+          }
+
+          const solicitudActualizada = await response.json();
+          console.log('[RegistroMantenimiento] ✅ [FLUJO 2] estadoSeguimiento cambiado a EN PROCESO:', solicitudActualizada.estadoSeguimiento);
+        } catch (error) {
+          console.error('[RegistroMantenimiento] ❌ Error al cambiar estadoSeguimiento:', error);
+        }
+      };
+
+      cambiarEstadoSeguimiento();
+    }
+  }, [visible, solicitud?.id, token]);
+
   // Ejecutar búsqueda automáticamente cuando cambian los filtros o el tipo de trabajo
   useEffect(() => {
     buscarProductos();
@@ -567,7 +602,7 @@ export default function RegistroMantenimiento({
     const hayDatos = tieneDatos();
 
     if (todosLlenos) {
-      nuevoEstado = 'En_proceso';  // Al guardar siempre es En_proceso, Completado es cuando se envía email
+      nuevoEstado = 'En_proceso';  // Al guardar siempre es En_proceso, Completada solo cuando se envía factura
       // Solo validar si están todos los campos llenos (finalizar)
       const eDiagnostico = validarTextoNumerosCaracteresEspeciales(diagnostico, 'El diagnóstico');
       const eOtroTrabajo = trabajoRealizadoTipo === 'Otros' 

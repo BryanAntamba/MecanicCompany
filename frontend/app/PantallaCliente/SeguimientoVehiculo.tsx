@@ -49,11 +49,16 @@ interface Solicitud {
 // Función para mapear datos del backend al tipo Solicitud
 const mapearSolicitudBackend = (sol: SolicitudBackend): Solicitud => {
   // Determinar estado: mapear valores de BD a valores del frontend
+  // Usar estadoSeguimiento si existe, sino usar estado como fallback
+  const estadoBD = sol.estadoSeguimiento || sol.estado;
+  
   let estadoMapeado: 'PENDIENTE' | 'EN PROCESO' | 'COMPLETADO' = 'PENDIENTE';
-  if (sol.estado === 'Completada') {
+  if (estadoBD === 'Completado') {
     estadoMapeado = 'COMPLETADO';
-  } else if (sol.estado === 'EnProgreso') {
+  } else if (estadoBD === 'En_proceso') {
     estadoMapeado = 'EN PROCESO';
+  } else if (estadoBD === 'Pendiente') {
+    estadoMapeado = 'PENDIENTE';
   }
 
   return {
@@ -168,8 +173,7 @@ export default function SeguimientoVehiculoScreen() {
         console.log('🔍 Cargando solicitudes para:', correoCliente);
 
         // Obtener solicitudes del cliente (endpoint público, sin autenticación)
-        const BASE_URL = 'http://192.168.1.12:3000/api';
-        const response = await fetch(`${BASE_URL}/solicitudes/cliente/${encodeURIComponent(correoCliente)}`);
+        const response = await fetch(`${API_URL}/solicitudes/cliente/${encodeURIComponent(correoCliente)}`);
         
         if (!response.ok) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -195,6 +199,44 @@ export default function SeguimientoVehiculoScreen() {
       cargarSolicitudes();
     }
   }, [estaLogueado, correoCliente]);
+
+  // Recargar solicitudes cada vez que la pantalla gana el foco
+  useFocusEffect(
+    useCallback(() => {
+      console.log('🔄 [SeguimientoVehiculo] Pantalla enfocada - recargando solicitudes');
+      const cargarSolicitudes = async () => {
+        if (!correoCliente) {
+          console.log('⚠️ No hay correo del cliente');
+          return;
+        }
+
+        try {
+          console.log('🔍 Recargando solicitudes para:', correoCliente);
+
+          // Obtener solicitudes del cliente
+          const response = await fetch(`${API_URL}/solicitudes/cliente/${encodeURIComponent(correoCliente)}`);
+          
+          if (!response.ok) {
+            throw new Error(`Error ${response.status}: ${response.statusText}`);
+          }
+
+          const respuesta: SolicitudBackend[] = await response.json();
+          console.log('📥 Solicitudes actualizadas:', respuesta);
+
+          // Mapear solicitudes a tipo local
+          const solicitudesDecliente = respuesta.map(mapearSolicitudBackend);
+          setSolicitudesReales(solicitudesDecliente);
+          console.log(`✅ ${solicitudesDecliente.length} solicitudes recargadas`);
+        } catch (err: any) {
+          console.error('❌ Error al recargar solicitudes:', err);
+        }
+      };
+
+      if (estaLogueado && correoCliente) {
+        cargarSolicitudes();
+      }
+    }, [estaLogueado, correoCliente])
+  );
 
   // Estados de filtros
   const [busqueda, setBusqueda] = useState('');

@@ -10,18 +10,18 @@ datasource db {
 model Admin {
   id                String   @id @default(cuid())
   nombres           String
-  segundoNombre     String?
   apellidos         String
-  segundoApellido   String?
-  edad              Int?
-  telefono          String?
   correo            String   @unique
   correoEmpresarial String   @unique
   contrasena        String
-  fotoPerfil        String?
-  cuentaActiva      Boolean  @default(true)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+  cuentaActiva      Boolean  @default(true)
+  edad              Int?
+  segundoApellido   String?
+  segundoNombre     String?
+  telefono          String?
+  fotoPerfil        String?
 
   @@map("admins")
 }
@@ -69,32 +69,33 @@ model Mecanico {
 }
 
 model Solicitud {
-  id                  String          @id @default(cuid())
-  nombreCliente       String
-  telefono            String
-  correoCliente       String
-  marca               String
-  modelo              String
-  anio                String
-  placa               String
-  kilometraje         String
-  tipoServicio        String
-  otroServicio        String          @default("")
-  descripcionProblema String
-  fechaCita           String
-  horaCita            String
-  provincia           String          @default("")
-  ubicacionMecanicaId String          @default("")
-  ubicacionMecanicaNombre String       @default("")
-  ubicacionMecanicaDireccion String    @default("")
-  estado              EstadoSolicitud @default(Pendiente)
-  mecanicoId          String?
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
-  clienteId           String?
-  mantenimiento       Mantenimiento?
-  cliente             Cliente?        @relation(fields: [clienteId], references: [id])
-  mecanico            Mecanico?       @relation(fields: [mecanicoId], references: [id])
+  id                         String          @id @default(cuid())
+  nombreCliente              String
+  telefono                   String
+  correoCliente              String
+  marca                      String
+  modelo                     String
+  anio                       String
+  placa                      String
+  kilometraje                String
+  tipoServicio               String
+  otroServicio               String          @default("")
+  descripcionProblema        String
+  fechaCita                  String
+  horaCita                   String
+  estado                     EstadoSolicitud @default(Pendiente)
+  mecanicoId                 String?
+  createdAt                  DateTime        @default(now())
+  updatedAt                  DateTime        @updatedAt
+  clienteId                  String?
+  provincia                  String          @default("")
+  ubicacionMecanicaDireccion String          @default("")
+  ubicacionMecanicaId        String          @default("")
+  ubicacionMecanicaNombre    String          @default("")
+  estadoSeguimiento          EstadoSolicitud @default(Pendiente)
+  mantenimiento              Mantenimiento?
+  cliente                    Cliente?        @relation(fields: [clienteId], references: [id])
+  mecanico                   Mecanico?       @relation(fields: [mecanicoId], references: [id])
 
   @@map("solicitudes")
 }
@@ -117,42 +118,42 @@ model Mantenimiento {
   fechaServicio        String
   fechaInicio          String
   fechaFinalizacion    String
-  fotoVehiculo         String?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
-  solicitud            Solicitud @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  fotoVehiculo         String?
   finanzas             Finanzas?
+  solicitud            Solicitud @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
 
   @@map("mantenimientos")
 }
 
 model Finanzas {
-  id                  String                @id @default(cuid())
-  numeroFactura       String                @unique
-  mantenimientoId     String                @unique
-  clienteNombre       String
-  clienteTelefono     String
-  clienteCorreo       String
-  vehiculo            String
-  marca               String
-  modelo              String
-  placa               String
-  anio                String
-  kilometraje         String
-  servicio            String
-  mecanico            String
-  costoManoObra       Decimal               @db.Decimal(12, 2)
-  costoRepuestos      Decimal               @db.Decimal(12, 2)
-  total               Decimal               @db.Decimal(12, 2)
-  estado              EstadoFinanzas        @default(Pendiente)
-  metodoPago          MetodoPago?
-  fechaPago           DateTime?
-  observacion         String?
-  comprobanteUri      String?
-  fechaFactura        DateTime              @default(now())
-  createdAt           DateTime              @default(now())
-  updatedAt           DateTime              @updatedAt
-  mantenimiento       Mantenimiento         @relation(fields: [mantenimientoId], references: [id], onDelete: Cascade)
+  id              String         @id @default(cuid())
+  numeroFactura   String         @unique
+  mantenimientoId String         @unique
+  clienteNombre   String
+  clienteTelefono String
+  clienteCorreo   String
+  vehiculo        String
+  marca           String
+  modelo          String
+  placa           String
+  anio            String
+  kilometraje     String
+  servicio        String
+  mecanico        String
+  costoManoObra   Decimal        @db.Decimal(12, 2)
+  costoRepuestos  Decimal        @db.Decimal(12, 2)
+  total           Decimal        @db.Decimal(12, 2)
+  estado          EstadoFinanzas @default(Pendiente)
+  metodoPago      MetodoPago?
+  fechaPago       DateTime?
+  observacion     String?
+  comprobanteUri  String?
+  fechaFactura    DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  mantenimiento   Mantenimiento  @relation(fields: [mantenimientoId], references: [id], onDelete: Cascade)
 
   @@map("finanzas")
 }
@@ -206,6 +207,58 @@ model CodigoVerificacion {
   @@map("codigos_verificacion")
 }
 
+model ReporteSoporte {
+  id              String   @id @default(cuid())
+  nombre          String
+  segundoNombre   String?
+  apellido        String
+  segundoApellido String?
+  correo          String
+  tipoAsunto      String
+  descripcion     String
+  estado          String   @default("Pendiente")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("reportes_soporte")
+}
+
+model Producto {
+  id               String                   @id @default(cuid())
+  nombreProducto   String
+  codigoSKU        String                   @unique
+  marcaComponente  String
+  categoria        String
+  numeroParteOEM   String                   @default("")
+  descripcion      String
+  stockActual      Int
+  stockMinimo      Int
+  stockCritico     Int
+  precioCompra     Decimal                  @db.Decimal(12, 2)
+  precioVenta      Decimal                  @db.Decimal(12, 2)
+  ubicacion        String
+  unidadMedida     String
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  compatibilidades CompatibilidadProducto[]
+
+  @@map("productos")
+}
+
+model CompatibilidadProducto {
+  id         String   @id @default(cuid())
+  productoId String
+  marca      String
+  modelo     String
+  anoDesde   Int
+  anoHasta   Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@map("compatibilidades_productos")
+}
+
 enum EstadoLaboral {
   Disponible
   Ocupado
@@ -230,56 +283,4 @@ enum MetodoPago {
   TRANSFERENCIA
   TARJETA
   OTRO
-}
-
-model ReporteSoporte {
-  id            String   @id @default(cuid())
-  nombre        String
-  segundoNombre String?
-  apellido      String
-  segundoApellido String?
-  correo        String
-  tipoAsunto    String   // "Consulta general", "Problema técnico", "Sugerencia", "Reclamo", "Comprobante", "Otro"
-  descripcion   String
-  estado        String   @default("Pendiente") // "Pendiente", "En revisión", "Resuelto"
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@map("reportes_soporte")
-}
-
-model Producto {
-  id                   String                    @id @default(cuid())
-  nombreProducto       String
-  codigoSKU            String                    @unique
-  marcaComponente      String
-  categoria            String
-  numeroParteOEM       String                    @default("")
-  descripcion          String
-  stockActual          Int
-  stockMinimo          Int
-  stockCritico         Int
-  precioCompra         Decimal                   @db.Decimal(12, 2)
-  precioVenta          Decimal                   @db.Decimal(12, 2)
-  ubicacion            String
-  unidadMedida         String
-  compatibilidades     CompatibilidadProducto[]
-  createdAt            DateTime                  @default(now())
-  updatedAt            DateTime                  @updatedAt
-
-  @@map("productos")
-}
-
-model CompatibilidadProducto {
-  id        String   @id @default(cuid())
-  productoId String
-  producto  Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
-  marca     String
-  modelo    String
-  anoDesde  Int
-  anoHasta  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("compatibilidades_productos")
 }

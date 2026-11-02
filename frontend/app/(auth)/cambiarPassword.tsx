@@ -15,8 +15,9 @@ import ConfirmacionPasswordNuevo from './modalAuth/confirmacionPasswordNuevo';
 
 import { validarContrasena } from '@/utils/validaciones';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
+import { API_URL } from '@/config';
 
-const BASE_URL = 'http://192.168.1.12:3000/api';
+const BASE_URL = API_URL;
 
 export default function CambiarPasswordScreen() {
   const router = useRouter();

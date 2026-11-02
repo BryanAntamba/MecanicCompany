@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../lib/prisma';
+import { enviarNotificacionNuevaSolicitud } from '../services/notificaciones.service';
 
 // GET /api/solicitudes
 export async function listarSolicitudes(_req: Request, res: Response): Promise<void> {
@@ -25,6 +26,7 @@ export async function listarSolicitudes(_req: Request, res: Response): Promise<v
                 ubicacionMecanicaNombre: true,
                 ubicacionMecanicaDireccion: true,
                 estado: true,
+                estadoSeguimiento: true,
                 mecanicoId: true,
                 createdAt: true,
                 updatedAt: true,
@@ -101,6 +103,12 @@ export async function crearSolicitud(req: Request, res: Response): Promise<void>
         });
 
         console.error(`[crearSolicitud] ✅ Solicitud creada: ${solicitud.id}`);
+        
+        // Enviar notificación por email a admin y mecánicos (asíncrono, no bloquea respuesta)
+        enviarNotificacionNuevaSolicitud(solicitud).catch((err) => {
+            console.error('[crearSolicitud] ⚠️ Error en notificación:', err?.message);
+        });
+        
         res.status(201).json(solicitud);
     } catch (err: any) {
         console.error('[crearSolicitud]', err?.message);
@@ -116,11 +124,11 @@ export async function actualizarSolicitud(req: Request, res: Response): Promise<
             nombreCliente, telefono, correoCliente,
             marca, modelo, anio, placa, kilometraje,
             tipoServicio, otroServicio, descripcionProblema,
-            fechaCita, horaCita, estado, mecanicoId,
+            fechaCita, horaCita, estado, estadoSeguimiento, mecanicoId,
             provincia, ubicacionMecanicaId, ubicacionMecanicaNombre, ubicacionMecanicaDireccion,
         } = req.body;
 
-        // Solo incluye mecanicoId en el update si fue enviado explícitamente
+        // Solo incluye campos en el update si fueron enviados explícitamente
         const data: Record<string, unknown> = {
             nombreCliente, telefono, correoCliente,
             marca, modelo, anio, placa, kilometraje,
@@ -132,6 +140,7 @@ export async function actualizarSolicitud(req: Request, res: Response): Promise<
             ubicacionMecanicaDireccion: ubicacionMecanicaDireccion ?? '',
         };
         if (estado !== undefined) data.estado = estado;
+        if (estadoSeguimiento !== undefined) data.estadoSeguimiento = estadoSeguimiento;
         if (mecanicoId !== undefined) data.mecanicoId = mecanicoId || null;
 
         const solicitud = await prisma.solicitud.update({
@@ -157,6 +166,7 @@ export async function actualizarSolicitud(req: Request, res: Response): Promise<
                 ubicacionMecanicaNombre: true,
                 ubicacionMecanicaDireccion: true,
                 estado: true,
+                estadoSeguimiento: true,
                 mecanicoId: true,
                 createdAt: true,
                 updatedAt: true,

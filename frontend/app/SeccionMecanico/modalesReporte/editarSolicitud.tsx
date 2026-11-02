@@ -15,6 +15,7 @@ import {
 import { FontAwesome } from '@expo/vector-icons';
 import * as ScreenCapture from 'expo-screen-capture';
 import styles from '../../../Styles/pantallaMecanico/modalesReporte/editarSolicitud';
+import { API_URL } from '@/config';
 import {
   validarUnNombre,
   validarSegundoNombre,
@@ -330,7 +331,7 @@ export default function EditarSolicitud({
       };
 
       // Usar API real para actualizar en el backend
-      const response = await fetch(`http://192.168.1.12:3000/api/solicitudes/${solicitud.id}`, {
+      const response = await fetch(`${API_URL}/solicitudes/${solicitud.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
