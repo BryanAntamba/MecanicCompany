@@ -26,6 +26,7 @@ import FinalizacionSolicitud from './ModalSeguimientoVehicular/finalizacionSolic
 import styles from '@/Styles/pantallaCliente/seguimientoVehiculo';
 import { ResponsiveContainer } from '@/components/ResponsiveContainer';
 import { solicitudesApi, type SolicitudBackend } from '@/utils/api';
+import { API_URL } from '@/config';
 
 // Tipo de solicitud
 interface Solicitud {

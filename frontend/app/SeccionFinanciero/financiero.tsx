@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import {
   BackHandler,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -269,7 +270,10 @@ export default function FinancieroScreen() {
               pressed && styles.btnAnalisisAvanzadoPressed,
             ]}
             onPress={() => {
-              console.log('Abrir análisis avanzado');
+              const dashboardURL = 'http://localhost:3001/dashboard/2?dia_de_la_semana=&filtro_mano_de_obra=&marca_de_vehiculos=&mecanico=Carlos+Rodríguez&mes_actual_vs_mes_anterior=&servicio_dia_de_la_semana=Hyundai+Elantra';
+              Linking.openURL(dashboardURL).catch(() => {
+                Alert.alert('Error', 'No se pudo abrir el dashboard. Verifica que está accesible en ' + dashboardURL);
+              });
             }}
           >
             {({ pressed }) => (
