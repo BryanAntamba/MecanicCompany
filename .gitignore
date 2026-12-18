@@ -1,0 +1,18 @@
+# Archivos y carpetas residuales/de uso local que ya no se rastrean en el repositorio
+# (siguen existiendo en el disco local, solo se excluyen de git)
+importante/
+backend.zip
+MARCO_TEORICO_ARQUITECTURA.html
+PROMPT_LUCIDCHART_DIAGRAMA_ER.txt
+TESTING_README.md
+WORKFLOW_COMPLETO_MECANICO.md
+esquema_base_datos_mecaniccompany.html
+explicacion_arquitectura_mecaniccompany.html
+propuesta_tesis_mecaniccompany.html
+setup-expo-connection.ps1
+start-dev.js
+start-expo.ps1
+temp-old-styles.ts
+test-all.ps1
+test-api.js
+test-completo.js
